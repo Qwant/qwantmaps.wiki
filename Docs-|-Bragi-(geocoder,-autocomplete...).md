@@ -5,7 +5,7 @@
 
 **GET**  https://www.qwant.plive/maps/geocoder/autocomplete
 
-Query parameters:
+****Query parameters:****
 
 
 * q : query
@@ -25,3 +25,8 @@ For example to return both exact addresses (with house number) and streets:  ?t
 * zone_type[] : types of zones to return (applicable only with type[]=zone)
 Multiple values may be passed.
 Accepted values:  country, country_region, state, state_district, city, city_district, suburb, non_administrative
+
+
+**_Response_**:
+
+https://www.qwant.plive/maps/geocoder/autocomplete?q=8%20rue%20de%20rivoli&lang=fr&type[]=house&type[]=street&limit=2
