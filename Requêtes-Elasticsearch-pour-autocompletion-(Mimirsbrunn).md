@@ -203,3 +203,202 @@ Requête d'autocompletion en Français:
   }
 }
 ```
+
+Une seconde requête plus fuzzy, qui sert de fallback si la 1ère ne retourne aucun résultat
+
+```
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "bool": {
+            "should": [
+              {
+                "term": {
+                  "_type": {
+                    "value": "addr",
+                    "boost": 20.0
+                  }
+                }
+              },
+              {
+                "term": {
+                  "_type": {
+                    "value": "admin",
+                    "boost": 19.0
+                  }
+                }
+              },
+              {
+                "term": {
+                  "_type": {
+                    "value": "stop",
+                    "boost": 18.0
+                  }
+                }
+              },
+              {
+                "term": {
+                  "_type": {
+                    "value": "poi",
+                    "boost": 1.5
+                  }
+                }
+              },
+              {
+                "term": {
+                  "_type": {
+                    "value": "street",
+                    "boost": 1.0
+                  }
+                }
+              }
+            ],
+            "boost": 30.0
+          }
+        },
+        {
+          "bool": {
+            "should": [
+              {
+                "multi_match": {
+                  "fields": [
+                    "name",
+                    "names.fr^1.20"
+                  ],
+                  "query": "{{query_string}}",
+                  "boost": 1.8
+                }
+              },
+              {
+                "multi_match": {
+                  "fields": [
+                    "label",
+                    "labels.fr^1.20"
+                  ],
+                  "query": "{{query_string}}",
+                  "boost": 0.6
+                }
+              },
+              {
+                "multi_match": {
+                  "fields": [
+                    "label.prefix",
+                    "labels.fr.prefix^1.20"
+                  ],
+                  "query": "{{query_string}}",
+                  "boost": 0.6
+                }
+              },
+              {
+                "match": {
+                  "zip_codes": {
+                    "query": "{{query_string}}",
+                    "boost": 1.0
+                  }
+                }
+              },
+              {
+                "multi_match": {
+                  "fields": [
+                    "label.ngram",
+                    "labels.fr.ngram^1.20"
+                  ],
+                  "query": "{{query_string}}",
+                  "boost": 1.0
+                }
+              }
+            ],
+            "boost": 1.0
+          }
+        },
+        {
+          "function_score": {
+            "functions": [
+              {
+                "field_value_factor": {
+                  "field": "weight",
+                  "factor": 0.1,
+                  "missing": 0.0
+                }
+              }
+            ],
+            "boost_mode": "replace"
+          }
+        }
+      ],
+      "filter": {
+        "bool": {
+          "must": [
+            {
+              "bool": {
+                "should": [
+                  {
+                    "bool": {
+                      "must_not": {
+                        "exists": {
+                          "field": "house_number"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "match": {
+                      "house_number": {
+                        "query": "{{query_string}}"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "match": {
+                "full_label.ngram": {
+                  "query": "versaillz",
+                  "minimum_should_match": "1<75% 6<60% 9<40%"
+                }
+              }
+            },
+            {
+              "bool": {
+                "should": [
+                  {
+                    "bool": {
+                      "must_not": {
+                        "exists": {
+                          "field": "coverages"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "terms": {
+                      "coverages": []
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "from": 0,
+  "size": 10,
+  "_source": {
+    "exclude": [
+      "boundary"
+    ]
+  }
+}
+```
+
+Le cluster Elasticsearch est accessible via Cerebro:
+http://cerebro.maps.dev.qwant.ninja/#/rest?host=http:%2F%2Fes:9200 (Dev, données France uniquement)
+http://cerebro.maps.qwant.plive/#/rest?host=http:%2F%2Fes:9200 (Prelive, données Monde)
+
+
+2 templates de query correspondants ("bragi_autocomplete" et "bragi_fuzzy") ont été créés en Dev.
