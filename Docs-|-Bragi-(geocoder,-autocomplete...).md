@@ -22,7 +22,7 @@ For example to return both exact addresses (with house number) and streets:  ?t
 
 * zone_type[] : types of zones to return (applicable only with type[]=zone)
 Multiple values may be passed.
-Accepted values:  **country, country_region, state, state_district, city, city_district, suburb, non_administrative**
+Accepted values:  _**country, country_region, state, state_district, city, city_district, suburb, non_administrative**_
 
 
 **_Response_**:
