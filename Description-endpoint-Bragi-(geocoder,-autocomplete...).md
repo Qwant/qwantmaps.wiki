@@ -1,7 +1,7 @@
 # Autocomplete
 
 
-**GET**  https://www.qwant.plive/maps/geocoder/autocomplete
+**GET**  https://www.qwant.com/maps/geocoder/autocomplete
 
 ****Query parameters:****
 
